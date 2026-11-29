@@ -11,7 +11,7 @@
 <meta property="og:description" content="A diffusion Transformer with a weight-shared loop, sparse experts, and passes allocated by noise level.">
 <meta property="og:image" content="https://oneboxcream.github.io/DyLoMo-DiT/static/img/hero_t2i_1200.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231f4e8c'/%3E%3Cpath d='M8 11h16M8 16h16M8 21h16' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="static/css/style.css?v=dece6e93">
+<link rel="stylesheet" href="static/css/style.css?v=92c948fb">
 <script>
 (function () {
   try {
@@ -53,6 +53,8 @@
     <li><a class="btn" href="https://github.com/OneBoxCream/DyLoMo-DiT"><svg class="btn__icon btn__icon--fill" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg><span class="btn__text">Code<small>GitHub</small></span></a></li>
     <li><a class="btn" href="https://huggingface.co/OneCreamBox/DyLoMo-DiT-ImageNet256"><img class="btn__icon btn__icon--img" src="static/icons/hugging-face-emoji.svg" alt="" width="24" height="24"><span class="btn__text">Weights<small>ImageNet 256×256</small></span></a></li>
     <li><a class="btn" href="https://huggingface.co/OneCreamBox/DyLoMo-DiT-T2I-Preview"><img class="btn__icon btn__icon--img" src="static/icons/hugging-face-emoji.svg" alt="" width="24" height="24"><span class="btn__text">Weights<small><span class="label-long">Text-to-image preview</span><span class="label-short">T2I preview</span></small></span></a></li>
+    <li><a class="btn" href="https://huggingface.co/spaces/hugging-apps/dylomo-dit-imagenet256"><svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5"/><path d="M10 8.6v6.8l5.4-3.4z"/></svg><span class="btn__text">Demo<small>ImageNet 256×256</small></span></a></li>
+    <li><a class="btn" href="https://huggingface.co/spaces/hugging-apps/dylomo-dit-t2i"><svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9.5"/><path d="M10 8.6v6.8l5.4-3.4z"/></svg><span class="btn__text">Demo<small>Text-to-image</small></span></a></li>
   </ul>
   <p class="notice"><b>Intermediate checkpoint.</b> The text-to-image weights are an intermediate checkpoint, released as a research preview. They are not a final model.</p>
 </section>
@@ -454,7 +456,7 @@
   <h2 class="sec__title">Release and license</h2>
   <div class="sec__body prose">
     <p>The code is released under <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache-2.0</a>. Both the ImageNet and text-to-image weights are released under <a href="https://creativecommons.org/licenses/by-nc/4.0/">Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)</a>.</p>
-    <p>The text-to-image release is an intermediate checkpoint. Its sharded safetensors store routed-expert parameters in bf16 and all remaining parameters in fp32, about 32 GB of weights. Each shard uses a tensor-data budget of 10 GB. Download the config, index and every shard from the <a href="https://huggingface.co/OneCreamBox/DyLoMo-DiT-T2I-Preview">model repository</a>; the released code loads this format and runs under bf16 autocast. This storage size is not a peak-memory estimate.</p>
+    <p>The text-to-image release is an intermediate checkpoint. Its sharded safetensors store routed-expert parameters in bf16 and all remaining parameters in fp32, about 32 GB of weights. Each shard uses a tensor-data budget of 10 GB. Download the config, index and every shard from the <a href="https://huggingface.co/OneCreamBox/DyLoMo-DiT-T2I-Preview">model repository</a>; the released code loads this format and runs under bf16 autocast. This storage size is not a peak-memory estimate. To try the model without a local GPU, use the <a href="https://huggingface.co/spaces/hugging-apps/dylomo-dit-t2i">online demo</a> that the Hugging Face team built on free ZeroGPU hardware. It runs this checkpoint with the default sampling settings; to fit the GPU it quantizes the frozen text encoder, so its images can differ slightly from the full-precision setup. An <a href="https://huggingface.co/spaces/hugging-apps/dylomo-dit-imagenet256">ImageNet demo</a> samples from DyLoMo-DiT-XL after 1.6M steps.</p>
   </div>
 </section>
 
