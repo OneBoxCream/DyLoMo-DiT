@@ -33,9 +33,10 @@ class DyLoMoT2IPipeline:
     def from_pretrained(cls, model_dir: str, text_encoder: str = TEXT_ENCODER, vae: str = WAN_VAE, device="cuda",
                         expert_dtype: Optional[torch.dtype] = torch.bfloat16, vae_subfolder: Optional[str] = "vae"):
         """``expert_dtype=torch.bfloat16`` keeps the routed-expert weights (most of the parameters) in bf16, which
-        halves their storage and leaves the bf16-autocast result unchanged; pass ``None`` to keep them in fp32."""
+        halves their storage and leaves the bf16-autocast result unchanged; ``torch.float32`` widens bf16-stored
+        experts to fp32, and ``None`` preserves the dtype stored in the checkpoint files."""
         device = torch.device(device)
-        denoiser = io.load_model(model_dir, device=device, expert_dtype=expert_dtype if device.type == "cuda" else None)
+        denoiser = io.load_model(model_dir, device=device, expert_dtype=expert_dtype)
         if denoiser.config["model_type"] != "dylomo-dit-t2i":
             raise ValueError("not a text-to-image DyLoMo-DiT checkpoint")
         return cls(denoiser, QwenTextEncoder(text_encoder, device=device),

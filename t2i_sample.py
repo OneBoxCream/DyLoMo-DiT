@@ -52,7 +52,8 @@ def main():
     torch.backends.cuda.matmul.allow_tf32 = False
     pipeline = DyLoMoT2IPipeline.from_pretrained(
         args.model, text_encoder=args.text_encoder, vae=args.vae, device=args.device,
-        expert_dtype=torch.bfloat16 if args.expert_dtype == "bf16" else None, vae_subfolder=args.vae_subfolder or None)
+        expert_dtype=torch.bfloat16 if args.expert_dtype == "bf16" else torch.float32,
+        vae_subfolder=args.vae_subfolder or None)
     output = Path(args.output)
     output.mkdir(parents=True, exist_ok=True)
     for index, prompt in enumerate(args.prompt):

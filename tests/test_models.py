@@ -173,6 +173,41 @@ def test_save_and_load(tmp_path):
     assert all((dtype == torch.bfloat16) == (".core.w_" in name) for name, dtype in dtypes.items())
 
 
+def test_load_mixed_checkpoint_with_fp32_override(tmp_path):
+    from dylomo.io import is_expert_weight
+
+    torch.manual_seed(0)
+    model = dylomo.build_model(TINY_T2I)
+    mixed = {name: tensor.to(torch.bfloat16) if is_expert_weight(name) else tensor
+             for name, tensor in model.state_dict().items()}
+    dylomo.save_model(mixed, TINY_T2I, tmp_path / "mixed")
+    for override, expected in ((None, torch.bfloat16), (torch.float32, torch.float32)):
+        loaded = dylomo.load_model(tmp_path / "mixed", expert_dtype=override)
+        for name, tensor in loaded.state_dict().items():
+            want = expected if is_expert_weight(name) else torch.float32
+            assert tensor.dtype == want, (override, name)
+
+
+def test_pipeline_passes_expert_dtype_through_on_cpu(tmp_path, monkeypatch):
+    from dylomo import pipeline_t2i
+    from dylomo.io import is_expert_weight
+
+    torch.manual_seed(0)
+    model = dylomo.build_model(TINY_T2I)
+    mixed = {name: tensor.to(torch.bfloat16) if is_expert_weight(name) else tensor
+             for name, tensor in model.state_dict().items()}
+    dylomo.save_model(mixed, TINY_T2I, tmp_path / "mixed")
+    monkeypatch.setattr(pipeline_t2i, "QwenTextEncoder", lambda *args, **kwargs: None)
+    monkeypatch.setattr(pipeline_t2i, "load_wan_vae", lambda *args, **kwargs: None)
+    for override, expected in ((None, torch.bfloat16), (torch.bfloat16, torch.bfloat16),
+                               (torch.float32, torch.float32)):
+        pipeline = pipeline_t2i.DyLoMoT2IPipeline.from_pretrained(
+            str(tmp_path / "mixed"), device="cpu", expert_dtype=override)
+        for name, parameter in pipeline.denoiser.named_parameters():
+            want = expected if is_expert_weight(name) else torch.float32
+            assert parameter.dtype == want, (override, name)
+
+
 @pytest.mark.parametrize("device", ["cpu", pytest.param("cuda", marks=pytest.mark.skipif(
     not torch.cuda.is_available(), reason="CUDA unavailable"))])
 @pytest.mark.parametrize("sharded", [False, True])
