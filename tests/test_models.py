@@ -206,6 +206,10 @@ def test_pipeline_passes_expert_dtype_through_on_cpu(tmp_path, monkeypatch):
         for name, parameter in pipeline.denoiser.named_parameters():
             want = expected if is_expert_weight(name) else torch.float32
             assert parameter.dtype == want, (override, name)
+    # an all-fp32 checkpoint on CPU keeps fp32 experts with the default arguments (no bf16 autocast on CPU)
+    dylomo.save_model(model, TINY_T2I, tmp_path / "fp32")
+    pipeline = pipeline_t2i.DyLoMoT2IPipeline.from_pretrained(str(tmp_path / "fp32"), device="cpu")
+    assert all(parameter.dtype == torch.float32 for parameter in pipeline.denoiser.parameters())
 
 
 @pytest.mark.parametrize("device", ["cpu", pytest.param("cuda", marks=pytest.mark.skipif(

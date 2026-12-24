@@ -34,8 +34,11 @@ class DyLoMoT2IPipeline:
                         expert_dtype: Optional[torch.dtype] = torch.bfloat16, vae_subfolder: Optional[str] = "vae"):
         """``expert_dtype=torch.bfloat16`` keeps the routed-expert weights (most of the parameters) in bf16, which
         halves their storage and leaves the bf16-autocast result unchanged; ``torch.float32`` widens bf16-stored
-        experts to fp32, and ``None`` preserves the dtype stored in the checkpoint files."""
+        experts to fp32, and ``None`` preserves the dtype stored in the checkpoint files. On CPU the pipeline samples
+        without autocast, so ``torch.bfloat16`` is treated as ``None`` there: fp32-stored experts are not rounded."""
         device = torch.device(device)
+        if device.type != "cuda" and expert_dtype == torch.bfloat16:
+            expert_dtype = None
         denoiser = io.load_model(model_dir, device=device, expert_dtype=expert_dtype)
         if denoiser.config["model_type"] != "dylomo-dit-t2i":
             raise ValueError("not a text-to-image DyLoMo-DiT checkpoint")
